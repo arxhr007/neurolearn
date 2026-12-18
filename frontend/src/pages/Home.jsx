@@ -13,11 +13,10 @@ const ABSTRACT = 'Neurodivergent learners are poorly served by uniform instructi
 export default function Home() {
   const { user } = useAuth();
   const canvasRef = useRef(null);
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // motion stops for people whose system asks for reduced motion
+  const [paused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const state = useRef({ scroll: 0, mouse: null, paused });
   const enter = user ? HOME[user.role] || '/login' : '/login';
-
-  useEffect(() => { state.current.paused = paused; }, [paused]);
 
   useEffect(() => {
     const s = state.current;
@@ -62,9 +61,6 @@ export default function Home() {
             <p><span className="funded">Funded research</span> on adaptive tutoring for neurodivergent learners.</p>
             <Link to={enter} className="button">{user ? 'Open prototype' : 'Try the prototype'}</Link>
           </div>
-          <button type="button" className="motion" onClick={() => setPaused(p => !p)} aria-pressed={paused}>
-            {paused ? 'Play motion' : 'Pause motion'}
-          </button>
         </section>
 
         <section id="method" className="method wrap">
