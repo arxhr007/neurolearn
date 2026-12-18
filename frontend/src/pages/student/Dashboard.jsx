@@ -32,7 +32,7 @@ export default function StudentDashboard() {
   return (
     <AppShell title="Dashboard">
       <div>
-        <h2 className="text-2xl font-bold text-ink mb-1">Welcome back, {user?.name?.split(' ')[0] || 'there'}</h2>
+        <h2 className="text-2xl font-medium text-ink mb-1">Welcome back, {user?.name?.split(' ')[0] || 'there'}</h2>
         <p className="text-muted text-sm">Here's your learning overview.</p>
       </div>
 
@@ -45,7 +45,7 @@ export default function StudentDashboard() {
       {activeGoal && (
         <Card title="Current Learning Goal">
           <p className="text-ink text-sm leading-relaxed">{activeGoal.goal_text}</p>
-          <span className="inline-block mt-2 px-3 py-1 rounded-full bg-sage-soft text-sage-dark text-xs font-semibold">Active</span>
+          <span className="badge alert-info mt-3">Active</span>
         </Card>
       )}
 
@@ -57,9 +57,9 @@ export default function StudentDashboard() {
         ) : (
           <div className="flex flex-col gap-2">
             {mastery.slice(0, 8).map((e, i) => (
-              <div key={i} className="flex items-center justify-between py-2 border-b border-greige-border last:border-0">
+              <div key={i} className="flex items-center justify-between py-2 border-b border-line last:border-0">
                 <span className="text-sm text-ink font-mono">{e.concept_key}</span>
-                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${e.is_correct ? 'bg-sage-soft text-sage-dark' : 'bg-clay-soft text-clay'}`}>
+                <span className={`badge ${e.is_correct ? 'badge-ok' : 'badge-bad'}`}>
                   {e.is_correct ? 'Correct' : 'Needs work'}
                 </span>
               </div>

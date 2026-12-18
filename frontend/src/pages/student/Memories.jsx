@@ -38,7 +38,7 @@ export default function Memories() {
         setError('Failed to save memory.');
       }
     } catch (err) {
-      setError(err.message || 'Failed to save memory.');
+      setError(err.mesbrand || 'Failed to save memory.');
     } finally {
       setSaving(false);
     }
@@ -58,7 +58,7 @@ export default function Memories() {
         setError('Failed to save audio memory.');
       }
     } catch (err) {
-      setError(err.message || 'Failed to save audio memory.');
+      setError(err.mesbrand || 'Failed to save audio memory.');
     } finally {
       setSaving(false);
       e.target.value = '';
@@ -71,7 +71,7 @@ export default function Memories() {
       setSuccess('Memory deleted successfully.');
       load();
     } catch (err) {
-      setError(err.message || 'Failed to delete memory.');
+      setError(err.mesbrand || 'Failed to delete memory.');
     }
   };
 
@@ -79,26 +79,26 @@ export default function Memories() {
     <AppShell title="Memories">
       <div className="flex flex-col gap-6 w-full">
         <div>
-          <h2 className="text-xl font-bold text-ink mb-1">My Memories</h2>
+          <h2 className="text-xl font-medium text-ink mb-1">My Memories</h2>
           <p className="text-sm text-muted">Share personal memories to help the tutor personalize stories for you.</p>
         </div>
 
         {canEdit && <Card title="Add a Memory">
-          {error && <p className="text-sm text-clay bg-clay-soft px-3 py-2 rounded-lg mb-3">{error}</p>}
-          {success && <p className="text-sm text-sage-dark bg-sage-soft px-3 py-2 rounded-lg mb-3">{success}</p>}
+          {error && <p className="alert alert-error mb-3">{error}</p>}
+          {success && <p className="alert alert-info mb-3">{success}</p>}
           <textarea
             value={text} onChange={e => setText(e.target.value)}
             placeholder="Write a memory… (e.g. I love playing football with my friends on Sundays.)"
             rows={4}
-            className="w-full px-4 py-3 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 resize-none"
+            className="input resize-none"
           />
           <div className="flex gap-3 mt-3 flex-wrap">
             <button onClick={saveText} disabled={saving || !text.trim()}
-              className="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sage-dark disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save Memory'}
             </button>
-            <label className="px-5 py-2.5 rounded-xl border border-greige-border text-muted text-sm font-medium hover:bg-greige-accent cursor-pointer">
-              🎤 Upload Audio
+            <label className="btn btn-secondary">
+              Upload audio
               <input type="file" accept="audio/*" className="hidden" onChange={saveAudio} ref={audioRef} />
             </label>
           </div>
@@ -113,13 +113,13 @@ export default function Memories() {
           ) : (
             <div className="flex flex-col gap-3">
               {memories.map((m, i) => (
-                <div key={i} className="p-4 rounded-xl bg-greige-bg border border-greige-border">
+                <div key={i} className="p-4 rounded-xl bg-canvas border border-line">
                   <div className="flex justify-end mb-1">
-                    {canEdit && <button onClick={() => deleteMemory(m.id)} className="text-xs text-clay hover:underline">Delete</button>}
+                    {canEdit && <button onClick={() => deleteMemory(m.id)} className="text-xs text-bad hover:underline">Delete</button>}
                   </div>
                   <div className="flex items-center gap-2 mb-2">
                     {m.category && (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sage-soft text-sage-dark">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-soft text-brand-dark">
                         {m.category}
                       </span>
                     )}

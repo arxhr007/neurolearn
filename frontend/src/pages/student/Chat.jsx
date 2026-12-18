@@ -18,7 +18,7 @@ export default function Chat() {
   const { user } = useAuth();
   const [conversations, setConversations] = useState([]);
   const [convId, setConvId] = useState(() => newConvId());
-  const [messages, setMessages] = useState([
+  const [mesbrands, setMesbrands] = useState([
     { id: uid(), role: 'tutor', text: 'Hello! What would you like to learn today?' }
   ]);
   const [input, setInput] = useState('');
@@ -29,7 +29,7 @@ export default function Chat() {
   const [checkQ, setCheckQ] = useState(null);
   const bottomRef = useRef(null);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [mesbrands]);
 
   const loadConversations = useCallback(() => {
     if (!user?.student_id) return;
@@ -42,7 +42,7 @@ export default function Chat() {
 
   // A turn carries both sides of an exchange, so each one expands into
   // a student bubble followed by a tutor bubble.
-  const turnsToMessages = (turns) => {
+  const turnsToMesbrands = (turns) => {
     const out = [];
     for (const t of turns) {
       if (t.type === 'answer') {
@@ -62,20 +62,20 @@ export default function Chat() {
   const loadConversation = async (id) => {
     try {
       const data = await api.get(`/api/conversations/${user.student_id}/${id}`);
-      const msgs = turnsToMessages(data?.turns || []);
+      const msgs = turnsToMesbrands(data?.turns || []);
       if (msgs.length === 0) return;
-      setMessages(msgs);
+      setMesbrands(msgs);
       setConvId(id);
       setMode('question');
       setCheckQ(null);
     } catch (err) {
-      addMsg('tutor', `Could not load that conversation. ${err.message}`);
+      addMsg('tutor', `Could not load that conversation. ${err.mesbrand}`);
     }
   };
 
   const startNewConv = () => {
     setConvId(newConvId());
-    setMessages([{ id: uid(), role: 'tutor', text: 'Hello! What would you like to learn today?' }]);
+    setMesbrands([{ id: uid(), role: 'tutor', text: 'Hello! What would you like to learn today?' }]);
     setMode('question');
     setCheckQ(null);
     setInput('');
@@ -88,12 +88,12 @@ export default function Chat() {
       setConversations(cs => cs.filter(c => (c.id || c.conversation_id) !== id));
       if (convId === id) startNewConv();
     } catch (err) {
-      addMsg('tutor', `Could not delete that conversation. ${err.message}`);
+      addMsg('tutor', `Could not delete that conversation. ${err.mesbrand}`);
     }
   };
 
   const addMsg = (role, text, sources) =>
-    setMessages(prev => [...prev, { id: uid(), role, text, sources }]);
+    setMesbrands(prev => [...prev, { id: uid(), role, text, sources }]);
 
   const sendQuestion = async () => {
     if (!input.trim() || loading) return;
@@ -119,7 +119,7 @@ export default function Chat() {
         addMsg('tutor', 'Sorry, I had trouble answering that.');
       }
     } catch (err) {
-      addMsg('tutor', `Sorry, I had trouble answering that. ${err.message}`);
+      addMsg('tutor', `Sorry, I had trouble answering that. ${err.mesbrand}`);
     } finally {
       setLoading(false);
       loadConversations();
@@ -142,7 +142,7 @@ export default function Chat() {
       if (res?.feedback) addMsg('tutor', res.feedback);
       if (res?.remediation) addMsg('tutor', res.remediation);
     } catch (err) {
-      addMsg('tutor', `Sorry, I could not check that answer. ${err.message}`);
+      addMsg('tutor', `Sorry, I could not check that answer. ${err.mesbrand}`);
     } finally {
       setMode('question');
       setLoading(false);
@@ -153,15 +153,14 @@ export default function Chat() {
 
   return (
     <AppShell title="Chat with Tutor">
-      <div className="flex gap-4 flex-1" style={{ minHeight: 0 }}>
+      <div className="flex flex-col gap-5 md:h-[calc(100vh-200px)] md:min-h-[460px] md:flex-row">
 
         {/* Conversation sidebar */}
-        <aside className="w-52 shrink-0 flex flex-col gap-2">
-          <button onClick={startNewConv}
-            className="w-full px-3 py-2 rounded-xl bg-sage text-white text-[13px] font-semibold hover:bg-sage-dark transition-colors">
+        <aside className="flex shrink-0 flex-col gap-3 md:w-52">
+          <button onClick={startNewConv} className="btn btn-secondary w-full">
             New conversation
           </button>
-          <div className="flex flex-col gap-1 overflow-y-auto" style={{ maxHeight: 460 }}>
+          <div className="flex max-h-32 flex-col gap-1 overflow-y-auto md:max-h-none md:flex-1">
             {conversations.length === 0 ? (
               <p className="text-xs text-muted px-1 mt-2">No past conversations yet.</p>
             ) : conversations.map(c => {
@@ -169,13 +168,13 @@ export default function Chat() {
               const active = convId === id;
               return (
                 <div key={id} onClick={() => loadConversation(id)}
-                  className={`group flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-[13px] transition-colors ${active ? 'bg-sage/10 text-ink' : 'hover:bg-greige-accent text-muted hover:text-ink'}`}>
+                  className={`group flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-[13px] transition-colors ${active ? 'bg-brand-soft text-ink' : 'hover:bg-wash text-muted hover:text-ink'}`}>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium truncate text-[12px]">Conversation</p>
-                    <p className="text-[11px] text-muted/70">{fmtDate(c.created_at)}{c.message_count ? ` · ${c.message_count} msgs` : ''}</p>
+                    <p className="text-[11px] text-muted/70">{fmtDate(c.created_at)}{c.mesbrand_count ? ` · ${c.mesbrand_count} msgs` : ''}</p>
                   </div>
                   <button onClick={e => deleteConv(id, e)}
-                    className="ml-1 opacity-0 group-hover:opacity-100 text-[11px] text-clay hover:text-clay px-1 py-0.5 transition-opacity shrink-0">
+                    className="ml-1 opacity-0 focus:opacity-100 group-hover:opacity-100 text-[11px] text-bad hover:text-bad px-1 py-0.5 transition-opacity shrink-0">
                     Del
                   </button>
                 </div>
@@ -185,29 +184,29 @@ export default function Chat() {
         </aside>
 
         {/* Chat area */}
-        <div className="flex flex-col gap-3 flex-1 min-w-0">
-          <div className="flex-1 bg-greige-panel rounded-2xl border border-greige-border p-4 flex flex-col gap-3 overflow-y-auto" style={{ minHeight: 320, maxHeight: 460 }}>
-            {messages.map(m => (
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="card flex max-h-[60vh] min-h-[320px] flex-1 flex-col gap-4 overflow-y-auto md:max-h-none md:min-h-0">
+            {mesbrands.map(m => (
               <div key={m.id} className={`flex ${m.role === 'student' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-7 md:max-w-[75%] ${
                   m.role === 'student'
-                    ? 'bg-sage text-white rounded-br-sm'
-                    : 'bg-greige-accent text-ink rounded-bl-sm'
+                    ? 'rounded-br-md bg-brand text-white'
+                    : 'rounded-bl-md bg-wash text-ink'
                 }`}>
                   {m.role === 'tutor' ? (
                     <ReactMarkdown
                       components={{
                         p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
-                        strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+                        strong: ({ children }) => <strong className="font-medium">{children}</strong>,
                         em: ({ children }) => <em className="italic">{children}</em>,
                         ul: ({ children }) => <ul className="list-disc list-inside mb-1.5 space-y-0.5">{children}</ul>,
                         ol: ({ children }) => <ol className="list-decimal list-inside mb-1.5 space-y-0.5">{children}</ol>,
                         li: ({ children }) => <li>{children}</li>,
-                        h1: ({ children }) => <p className="font-bold text-base mb-1">{children}</p>,
-                        h2: ({ children }) => <p className="font-bold mb-1">{children}</p>,
-                        h3: ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+                        h1: ({ children }) => <p className="font-medium text-base mb-1">{children}</p>,
+                        h2: ({ children }) => <p className="font-medium mb-1">{children}</p>,
+                        h3: ({ children }) => <p className="font-medium mb-1">{children}</p>,
                         code: ({ children }) => <code className="bg-black/10 rounded px-1 font-mono text-xs">{children}</code>,
-                        blockquote: ({ children }) => <blockquote className="border-l-2 border-sage/40 pl-2 italic opacity-80">{children}</blockquote>,
+                        blockquote: ({ children }) => <blockquote className="border-l-2 border-brand/40 pl-2 italic opacity-80">{children}</blockquote>,
                       }}
                     >
                       {m.text}
@@ -221,7 +220,7 @@ export default function Chat() {
                         <span
                           key={`${m.id}-src-${i}`}
                           title={s.excerpt || ''}
-                          className="text-[10px] leading-none px-2 py-1 rounded-full bg-sage-soft text-sage-dark font-medium"
+                          className="text-[10px] leading-none px-2 py-1 rounded-full bg-brand-soft text-brand-dark font-medium"
                         >
                           {s.source}{s.page != null ? ` · p.${s.page}` : ''}
                         </span>
@@ -233,34 +232,34 @@ export default function Chat() {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-greige-accent text-muted px-4 py-3 rounded-2xl rounded-bl-sm text-sm animate-pulse">Thinking…</div>
+                <div className="animate-pulse rounded-2xl rounded-bl-md bg-wash px-4 py-3 text-sm text-muted">Thinking…</div>
               </div>
             )}
             <div ref={bottomRef} />
           </div>
 
           {checkQ && (
-            <div className="bg-sage-soft border border-sage/20 rounded-xl px-4 py-3">
-              <p className="text-xs font-semibold text-sage-dark uppercase tracking-wider mb-1">Check question</p>
+            <div className="rounded-xl bg-brand-soft px-4 py-3">
+              <p className="text-xs font-medium text-brand-dark mb-1">Check question</p>
               <p className="text-sm text-ink">{checkQ}</p>
             </div>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <input
               value={input} onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSend())}
               placeholder={mode === 'answer' ? 'Type your answer…' : 'Ask a question…'}
               disabled={loading}
-              className="flex-1 px-4 py-3 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all disabled:opacity-60"
+              className="input min-w-0 flex-1 py-3"
             />
             <button onClick={handleSend} disabled={loading || !input.trim()}
-              className="px-5 py-3 rounded-xl bg-sage text-white font-semibold text-sm hover:bg-sage-dark transition-colors disabled:opacity-50">
+              className="btn btn-primary">
               {mode === 'answer' ? 'Answer' : 'Send'}
             </button>
             {mode === 'answer' && (
               <button onClick={() => { setMode('question'); setCheckQ(null); }}
-                className="px-4 py-3 rounded-xl border border-greige-border text-muted text-sm hover:bg-greige-accent transition-colors">
+                className="btn btn-secondary">
                 Skip
               </button>
             )}
