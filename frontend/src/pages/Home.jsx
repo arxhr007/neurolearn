@@ -59,7 +59,7 @@ export default function Home() {
           <canvas ref={canvasRef} className="brain" aria-hidden="true" />
           <div className="copy">
             <h1>A tutor that adapts to each child<span>.</span></h1>
-            <p>Funded research on adaptive tutoring for neurodivergent learners.</p>
+            <p><span className="funded">Funded research</span> on adaptive tutoring for neurodivergent learners.</p>
             <Link to={enter} className="button">{user ? 'Open prototype' : 'Try the prototype'}</Link>
           </div>
           <button type="button" className="motion" onClick={() => setPaused(p => !p)} aria-pressed={paused}>

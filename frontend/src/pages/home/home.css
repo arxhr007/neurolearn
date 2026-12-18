@@ -31,6 +31,7 @@ html { scroll-behavior: smooth; }
 .home h1 { text-wrap: balance; font-size: clamp(2.6rem, 5.3vw, 4.7rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.04em; }
 .home h1 span { color: var(--red); }
 .home .copy p { margin: 26px 0 34px; max-width: 26rem; font-size: 18px; line-height: 1.65; color: var(--grey); }
+.home .funded { color: var(--red); font-weight: 600; }
 .home .motion { position: absolute; right: 0; bottom: 20px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--grey); cursor: pointer; }
 .home .motion:hover { color: var(--ink); }
 
