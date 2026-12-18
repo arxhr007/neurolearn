@@ -6,17 +6,11 @@ export default function AppShell({ title, children }) {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-greige-bg font-sans">
+    <div className="min-h-screen">
       <Navbar onToggleHistory={() => setHistoryOpen(o => !o)} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
-      <main
-        className="flex flex-col gap-5"
-        style={{ paddingTop: 76, paddingLeft: 24, paddingRight: 24, paddingBottom: 32, minHeight: '100vh' }}
-      >
-        {/* Page title */}
-        <div className="flex items-center gap-2">
-          <h1 className="text-[20px] font-bold text-ink tracking-tight">{title}</h1>
-        </div>
+      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-5 pb-16 pt-8">
+        <h1 className="text-[2rem] font-medium tracking-tight">{title}<span className="text-accent">.</span></h1>
         {children}
       </main>
     </div>

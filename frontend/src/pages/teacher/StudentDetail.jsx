@@ -98,7 +98,7 @@ export default function StudentDetail() {
       setEditing(false);
       setMsg('Student updated.');
     } catch (err) {
-      setMsg(err.message || 'Failed to update student.');
+      setMsg(err.mesbrand || 'Failed to update student.');
     } finally {
       setSaving(false);
     }
@@ -119,7 +119,7 @@ export default function StudentDetail() {
         setMsg('Memory saved successfully.');
       }
     } catch (err) {
-      setMsg(err.message || 'Failed to save memory.');
+      setMsg(err.mesbrand || 'Failed to save memory.');
     } finally {
       setMemorySaving(false);
     }
@@ -131,23 +131,23 @@ export default function StudentDetail() {
       setMemories(ms => ms.filter(memory => memory.id !== memoryId));
       setMsg('Memory deleted successfully.');
     } catch (err) {
-      setMsg(err.message || 'Failed to delete memory.');
+      setMsg(err.mesbrand || 'Failed to delete memory.');
     }
   };
 
   if (loading) return <AppShell title="Student"><p className="text-muted text-sm">Loading…</p></AppShell>;
-  if (!student) return <AppShell title="Student"><p className="text-clay text-sm">Student not found.</p></AppShell>;
+  if (!student) return <AppShell title="Student"><p className="text-bad text-sm">Student not found.</p></AppShell>;
 
   const correct = mastery.filter(e => e.is_correct).length;
 
   const field = (label, key, type = 'text') => (
     <div key={key}>
-      <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">{label}</label>
+      <label className="label">{label}</label>
       <input
         type={type}
         value={form[key] ?? ''}
         onChange={e => set(key, e.target.value)}
-        className="w-full px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20"
+        className="input"
       />
     </div>
   );
@@ -168,10 +168,10 @@ export default function StudentDetail() {
         <Card
           title="Student Info"
           action={!editing && (
-            <button onClick={startEdit} className="text-sm text-sage font-semibold hover:underline">Edit</button>
+            <button onClick={startEdit} className="text-sm text-brand font-medium hover:underline">Edit</button>
           )}
         >
-          {msg && <p className="text-sm text-sage-dark bg-sage-soft px-3 py-2 rounded-lg mb-4">{msg}</p>}
+          {msg && <p className="alert alert-info mb-4">{msg}</p>}
 
           {!editing ? (
             <dl className="flex flex-col gap-2 text-sm">
@@ -186,7 +186,7 @@ export default function StudentDetail() {
                 ['Neuro Profile', listToCsv(student.neuro_profile) || '—'],
                 ['Status', student.is_active === false ? 'Inactive' : 'Active'],
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between py-1.5 border-b border-greige-border last:border-0">
+                <div key={k} className="flex justify-between py-1.5 border-b border-line last:border-0">
                   <span className="text-muted font-medium">{k}</span>
                   <span className="text-ink">{v || '—'}</span>
                 </div>
@@ -201,32 +201,24 @@ export default function StudentDetail() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Learning Style</label>
+                <label className="label">Learning Style</label>
                 <div className="flex flex-wrap gap-2">
                   {LEARNING_STYLES.map(s => (
                     <button
                       key={s} type="button" onClick={() => set('learning_style', s)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                        form.learning_style === s
-                          ? 'bg-sage text-white'
-                          : 'bg-greige-accent text-muted hover:text-ink'
-                      }`}
+                      className={`chip ${form.learning_style === s ? 'chip-on' : ''}`}
                     >{s}</button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Neuro Profile</label>
+                <label className="label">Neuro Profile</label>
                 <div className="flex flex-wrap gap-2">
                   {NEURO_PROFILES.map(p => (
                     <button
                       key={p} type="button" onClick={() => toggleProfile(p)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                        (form.neuro_profile || []).includes(p)
-                          ? 'bg-sage text-white'
-                          : 'bg-greige-accent text-muted hover:text-ink'
-                      }`}
+                      className={`chip ${(form.neuro_profile || []).includes(p) ? 'chip-on' : ''}`}
                     >{p}</button>
                   ))}
                 </div>
@@ -252,18 +244,18 @@ export default function StudentDetail() {
                   type="checkbox"
                   checked={!!form.is_active}
                   onChange={e => set('is_active', e.target.checked)}
-                  className="w-4 h-4 accent-sage"
+                  className="w-4 h-4 accent-brand"
                 />
                 Active — an inactive student cannot sign in
               </label>
 
               <div className="flex gap-3 mt-1">
                 <button onClick={save} disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-sage text-white font-semibold text-sm hover:bg-sage-dark disabled:opacity-50">
+                  className="btn btn-primary">
                   {saving ? 'Saving…' : 'Save Changes'}
                 </button>
                 <button type="button" onClick={() => { setEditing(false); setMsg(''); }}
-                  className="px-4 py-2.5 rounded-xl border border-greige-border text-muted text-sm hover:bg-greige-accent">
+                  className="btn btn-secondary">
                   Cancel
                 </button>
               </div>
@@ -273,8 +265,8 @@ export default function StudentDetail() {
 
         <Card title="Goals">
           {goals.length === 0 ? <p className="text-sm text-muted">No goals set.</p> : goals.map((g, i) => (
-            <div key={i} className="py-2 border-b border-greige-border last:border-0 flex items-start gap-2">
-              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${g.is_active ? 'bg-sage' : 'bg-greige-border'}`} />
+            <div key={i} className="py-2 border-b border-line last:border-0 flex items-start gap-2">
+              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${g.is_active ? 'bg-brand' : 'bg-line'}`} />
               <p className="text-sm text-ink">{g.goal_text}</p>
             </div>
           ))}
@@ -283,9 +275,9 @@ export default function StudentDetail() {
 
       <Card title="Recent Mastery Events">
         {mastery.slice(0, 10).map((e, i) => (
-          <div key={i} className="flex items-center justify-between py-2.5 border-b border-greige-border last:border-0">
+          <div key={i} className="flex items-center justify-between py-2.5 border-b border-line last:border-0">
             <span className="text-xs font-mono text-ink">{e.concept_key}</span>
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${e.is_correct ? 'bg-sage-soft text-sage-dark' : 'bg-clay-soft text-clay'}`}>
+            <span className={`badge ${e.is_correct ? 'badge-ok' : 'badge-bad'}`}>
               {e.is_correct ? 'Correct' : 'Incorrect'}
             </span>
           </div>
@@ -300,20 +292,20 @@ export default function StudentDetail() {
             onChange={e => setMemoryText(e.target.value)}
             placeholder="Add a memory for this student…"
             rows={3}
-            className="flex-1 px-4 py-3 rounded-xl border border-greige-border bg-white text-ink text-sm resize-none focus:outline-none focus:border-sage"
+            className="input flex-1 resize-none"
           />
           <button onClick={saveMemory} disabled={memorySaving || !memoryText.trim()}
-            className="self-end px-4 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold disabled:opacity-50">
+            className="btn btn-primary self-end">
             {memorySaving ? 'Saving…' : 'Save Memory'}
           </button>
         </div>
         {memories.length === 0 ? <p className="text-sm text-muted">No memories yet.</p> : memories.map((memory, i) => (
-          <div key={i} className="py-3 border-b border-greige-border last:border-0 flex items-start justify-between gap-3">
+          <div key={i} className="py-3 border-b border-line last:border-0 flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-ink">{memory.text || memory.summary}</p>
               {memory.title && <p className="text-xs text-muted mt-1">{memory.title}</p>}
             </div>
-            <button onClick={() => deleteMemory(memory.id)} className="shrink-0 text-xs text-clay hover:underline">
+            <button onClick={() => deleteMemory(memory.id)} className="shrink-0 text-xs text-bad hover:underline">
               Delete
             </button>
           </div>

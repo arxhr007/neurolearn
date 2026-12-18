@@ -40,7 +40,7 @@ export default function TeacherGoals() {
         setMsg('Failed to create goal.');
       }
     } catch (err) {
-      setMsg(err.message || 'Failed to create goal.');
+      setMsg(err.mesbrand || 'Failed to create goal.');
     } finally {
       setSaving(false);
     }
@@ -50,21 +50,21 @@ export default function TeacherGoals() {
     <AppShell title="Goals">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card title="Set Learning Goal">
-          {msg && <p className="text-sm text-sage-dark bg-sage-soft px-3 py-2 rounded-lg mb-4">{msg}</p>}
+          {msg && <p className="alert alert-info mb-4">{msg}</p>}
           <form onSubmit={submit} className="flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Student</label>
+              <label className="label">Student</label>
               <select value={form.student_id} onChange={e => setStudentId(e.target.value)} required
-                className="w-full px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage">
+                className="input">
                 <option value="">Select student…</option>
                 {students.map(s => <option key={s.id} value={s.student_id}>{s.username} ({s.student_id})</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Goal</label>
+              <label className="label">Goal</label>
               <textarea value={form.goal_text} onChange={e => setForm(f => ({ ...f, goal_text: e.target.value }))} required rows={3}
                 placeholder="e.g. Learn the steps of handwashing"
-                className="w-full px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage resize-none" />
+                className="input resize-none" />
             </div>
             <p className="text-xs text-muted -mt-1">
               A student has one active goal at a time. Setting a new goal replaces the
@@ -72,7 +72,7 @@ export default function TeacherGoals() {
               steer students back on topic.
             </p>
             <button type="submit" disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-sage text-white font-semibold text-sm hover:bg-sage-dark disabled:opacity-50 self-start">
+              className="btn btn-primary self-start">
               {saving ? 'Saving…' : 'Set Goal'}
             </button>
           </form>
@@ -84,11 +84,11 @@ export default function TeacherGoals() {
           ) : goals.length === 0 ? (
             <p className="text-sm text-muted">No goals for this student yet.</p>
           ) : goals.map((g, i) => (
-            <div key={i} className="py-3 border-b border-greige-border last:border-0 flex items-start gap-2">
-              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${g.is_active ? 'bg-sage' : 'bg-greige-border'}`} />
+            <div key={i} className="py-3 border-b border-line last:border-0 flex items-start gap-2">
+              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${g.is_active ? 'bg-brand' : 'bg-line'}`} />
               <div>
                 <p className="text-sm text-ink">{g.goal_text}</p>
-                <span className={`text-xs font-medium ${g.is_active ? 'text-sage-dark' : 'text-muted'}`}>{g.is_active ? 'Active' : 'Previous'}</span>
+                <span className={`text-xs font-medium ${g.is_active ? 'text-brand-dark' : 'text-muted'}`}>{g.is_active ? 'Active' : 'Previous'}</span>
               </div>
             </div>
           ))}

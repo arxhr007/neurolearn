@@ -18,20 +18,20 @@ export default function Teachers() {
   return (
     <AppShell title="Teachers">
       <Card title={`Teachers (${teachers.length})`} action={
-        <Link to="/admin/teachers/new" className="px-4 py-2 rounded-xl bg-sage text-white text-xs font-semibold hover:bg-sage-dark">+ Add Teacher</Link>
+        <Link to="/admin/teachers/new" className="btn btn-primary">+ Add Teacher</Link>
       }>
         {loading ? <p className="text-sm text-muted">Loading…</p> : teachers.length === 0 ? (
           <p className="text-sm text-muted">No teachers yet.</p>
         ) : (
           <div>
-            <div className="grid grid-cols-3 gap-4 px-2 py-2 text-xs font-semibold text-muted uppercase tracking-wider border-b border-greige-border">
+            <div className="grid grid-cols-3 gap-4 th-row">
               <span>Username</span><span>Students</span><span>Status</span>
             </div>
             {teachers.map(t => (
-              <div key={t.id} className="grid grid-cols-3 gap-4 px-2 py-3 border-b border-greige-border last:border-0 text-sm">
+              <div key={t.id} className="grid grid-cols-3 gap-4 px-2 py-3 border-b border-line last:border-0 text-sm">
                 <span className="text-ink font-medium">{t.username}</span>
                 <span>{t.student_count ?? 0}</span>
-                <span className={`text-xs font-semibold ${t.is_active ? 'text-sage-dark' : 'text-muted'}`}>{t.is_active ? 'Active' : 'Inactive'}</span>
+                <span className={`text-xs font-medium ${t.is_active ? 'text-brand-dark' : 'text-muted'}`}>{t.is_active ? 'Active' : 'Inactive'}</span>
               </div>
             ))}
           </div>

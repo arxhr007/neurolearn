@@ -37,71 +37,42 @@ export default function Navbar({ onToggleHistory }) {
   };
 
   return (
-    <nav
-      className="fixed z-50 flex items-center shadow-glass"
-      style={{
-        top: 12,
-        left: 16,
-        right: 16,
-        height: 54,
-        background: 'rgba(249,248,246,0.85)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(220,216,208,0.75)',
-        borderRadius: '14px',
-        padding: '0 14px',
-      }}
-    >
-      {/* Left: history toggle */}
-      <div className="flex items-center shrink-0" style={{ width: 140 }}>
-        <button
-          onClick={onToggleHistory}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-muted hover:text-ink hover:bg-greige-accent transition-colors text-[13px] font-medium"
-          title="Toggle history"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-            <rect x="2" y="3.5" width="12" height="1.6" rx="0.8" fill="currentColor"/>
-            <rect x="2" y="7.2" width="8" height="1.6" rx="0.8" fill="currentColor"/>
-            <rect x="2" y="10.9" width="10" height="1.6" rx="0.8" fill="currentColor"/>
-          </svg>
-          History
-        </button>
-      </div>
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 px-5 sm:flex-nowrap">
+        <img src="/logo.png" alt="NeuroLearn" className="h-6 shrink-0 object-contain brightness-0" />
 
-      {/* Center: nav links */}
-      <div className="flex items-center justify-center gap-1 flex-1 overflow-x-auto scrollbar-none">
-        {links.map(({ to, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `shrink-0 px-3.5 py-2 rounded-lg text-[14px] font-medium transition-all duration-100 whitespace-nowrap ${
-                isActive
-                  ? 'bg-sage/12 text-sage-dark font-semibold'
-                  : 'text-muted hover:text-ink hover:bg-greige-accent'
-              }`
-            }
-          >
-            {label}
-          </NavLink>
-        ))}
-      </div>
+        <nav className="scrollbar-none order-last flex w-full gap-6 overflow-x-auto sm:order-none sm:w-auto">
+          {links.map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `-mb-px shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors sm:py-[18px] ${
+                  isActive
+                    ? 'border-accent font-semibold text-ink'
+                    : 'border-transparent text-muted hover:text-accent'
+                }`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
 
-      {/* Right: user + sign out */}
-      <div className="flex items-center gap-2 shrink-0 justify-end" style={{ width: 140 }}>
-        <div className="w-7 h-7 rounded-full bg-sage/15 border border-sage/25 flex items-center justify-center text-sage font-bold text-[11px]">
-          {initials}
+        <div className="ml-auto flex shrink-0 items-center gap-4 py-3">
+          {user?.role === 'student' && (
+            <button onClick={onToggleHistory} className="text-sm text-muted hover:text-ink">
+              History
+            </button>
+          )}
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-canvas">
+            {initials}
+          </span>
+          <button onClick={handleLogout} className="rounded-full border border-line px-4 py-1.5 text-sm text-muted transition-colors hover:border-ink hover:text-ink">
+            Sign out
+          </button>
         </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-greige-border text-[12px] text-muted hover:text-ink hover:bg-greige-accent transition-all"
-        >
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-            <path d="M5 12H3a1 1 0 01-1-1V3a1 1 0 011-1h2M9 10l3-3-3-3M12 7H5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          Sign out
-        </button>
       </div>
-    </nav>
+    </header>
   );
 }

@@ -31,11 +31,11 @@ export default function Goals() {
               You work towards one goal at a time. Earlier goals are kept here as history.
             </p>
             {goals.map((g, i) => (
-              <div key={i} className="flex items-start gap-3 py-3 border-b border-greige-border last:border-0">
-                <span className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${g.is_active ? 'bg-sage' : 'bg-greige-border'}`} />
+              <div key={i} className="flex items-start gap-3 py-3 border-b border-line last:border-0">
+                <span className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${g.is_active ? 'bg-brand' : 'bg-line'}`} />
                 <div>
                   <p className="text-sm text-ink">{g.goal_text}</p>
-                  <span className={`text-xs font-semibold ${g.is_active ? 'text-sage-dark' : 'text-muted'}`}>
+                  <span className={`text-xs font-medium ${g.is_active ? 'text-brand-dark' : 'text-muted'}`}>
                     {g.is_active ? 'Active' : 'Previous'}
                   </span>
                 </div>

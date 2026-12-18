@@ -34,7 +34,7 @@ export default function Profile() {
       const res = await api.put(`/api/students/${user.student_id}`, form);
       setMsg(res?.student_id ? 'Saved successfully.' : 'Saved successfully.');
     } catch (err) {
-      setMsg(err.message || 'Failed to save profile.');
+      setMsg(err.mesbrand || 'Failed to save profile.');
     } finally {
       setSaving(false);
     }
@@ -42,12 +42,12 @@ export default function Profile() {
 
   const field = (label, key, type = 'text', placeholder = '') => (
     <div key={key}>
-      <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">{label}</label>
+      <label className="label">{label}</label>
       <input
         type={type} value={form[key] || ''} onChange={e => set(key, type === 'number' ? Number(e.target.value) : e.target.value)}
         placeholder={placeholder}
         readOnly={!canEdit}
-        className="w-full px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 read-only:bg-greige-bg"
+        className="input"
       />
     </div>
   );
@@ -57,7 +57,7 @@ export default function Profile() {
   return (
     <AppShell title="Profile">
       <div className="flex flex-col gap-6 w-full">
-        {msg && <p className="text-sm text-sage-dark bg-sage-soft px-4 py-3 rounded-xl">{msg}</p>}
+        {msg && <p className="alert alert-info">{msg}</p>}
 
         <Card title="Basic Info">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -71,7 +71,7 @@ export default function Profile() {
           <div className="flex flex-wrap gap-2">
             {STYLES.map(s => (
               <button key={s} type="button" disabled={!canEdit} onClick={() => set('learning_style', s)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${form.learning_style === s ? 'bg-sage text-white' : 'bg-greige-accent text-muted hover:bg-greige-border'}`}>
+                className={`chip ${form.learning_style === s ? 'chip-on' : ''}`}>
                 {s}
               </button>
             ))}
@@ -84,7 +84,7 @@ export default function Profile() {
               const arr = Array.isArray(form.neuro_profile) ? form.neuro_profile : [];
               return (
                 <button key={p} type="button" disabled={!canEdit} onClick={() => toggleArr('neuro_profile', p)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${arr.includes(p) ? 'bg-sage text-white' : 'bg-greige-accent text-muted hover:bg-greige-border'}`}>
+                  className={`chip ${arr.includes(p) ? 'chip-on' : ''}`}>
                   {p}
                 </button>
               );
@@ -110,7 +110,7 @@ export default function Profile() {
 
         {canEdit && <div className="flex gap-3">
           <button onClick={save} disabled={saving}
-            className="px-6 py-3 rounded-xl bg-sage text-white font-semibold text-sm hover:bg-sage-dark disabled:opacity-50">
+            className="btn btn-primary">
             {saving ? 'Saving…' : 'Save Profile'}
           </button>
         </div>}

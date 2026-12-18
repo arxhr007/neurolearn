@@ -4,15 +4,43 @@
 
 @layer base {
   * { box-sizing: border-box; }
-  body { margin: 0; -webkit-font-smoothing: antialiased; }
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  body {
+    @apply m-0 bg-canvas font-sans text-ink;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-brand; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #dcd8d0; border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #c8c4bc; }
-  ::selection { background: #e3e7e2; }
+  ::-webkit-scrollbar-thumb { @apply rounded-full bg-line; }
+  ::selection { @apply bg-brand-soft; }
+}
 
-  /* Keeps the history drawer from spilling while it animates its width */
-  aside[style*="width"] { overflow: hidden; }
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface p-6; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-primary { @apply bg-ink text-canvas enabled:hover:bg-accent enabled:hover:text-white; }
+  .btn-secondary { @apply border border-line bg-transparent text-muted hover:border-ink hover:text-ink; }
+
+  .input { @apply w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-[15px] text-ink transition-colors placeholder:text-muted/50 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 [&[readonly]]:bg-canvas disabled:opacity-60; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-muted; }
+
+  .chip { @apply rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] text-muted transition-colors enabled:hover:border-ink enabled:hover:text-ink; }
+  .chip-on, .chip-on:enabled:hover { @apply border-ink bg-ink font-medium text-canvas; }
+
+  .badge { @apply inline-block rounded-full px-2.5 py-1 text-xs font-medium; }
+  .badge-ok { @apply bg-ok-soft text-ok; }
+  .badge-bad { @apply bg-bad-soft text-bad; }
+
+  .alert { @apply rounded-xl px-4 py-3 text-sm; }
+  .alert-error { @apply bg-bad-soft text-bad; }
+  .alert-info { @apply bg-wash text-ink; }
+
+  .th-row { @apply border-b border-line px-2 pb-2 text-xs font-medium text-muted; }
+  .row { @apply border-b border-line px-2 py-3 text-sm last:border-0; }
+
+  /* Long Malayalam passages: larger, open leading, short measure. */
+  .reading { @apply max-w-[65ch] whitespace-pre-wrap text-base leading-8 text-ink; }
 }
 
 @layer utilities {

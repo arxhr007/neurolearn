@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const ROLES = ['student', 'teacher', 'parent', 'admin'];
 const HOME = { student: '/student/chapter', teacher: '/teacher/dashboard', parent: '/parent/profile', admin: '/admin/dashboard' };
+const DEMO = {
+  student: ['student1', 'student123'],
+  teacher: ['teacher1', 'teacher123'],
+  admin: ['admin', 'admin'],
+};
 
 export default function Login() {
   const { login } = useAuth();
@@ -11,6 +16,7 @@ export default function Login() {
   const [role, setRole] = useState('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,64 +33,39 @@ export default function Login() {
     }
   };
 
+  const chooseRole = (r) => {
+    setRole(r);
+    setError('');
+  };
+
+  const fillDemo = () => {
+    const [user, pass] = DEMO[role];
+    setEmail(user);
+    setPassword(pass);
+    setError('');
+  };
+
   return (
-    <div className="min-h-screen flex font-sans">
-      {/* Left brand panel */}
-      <aside className="hidden md:flex flex-col justify-between px-12 py-12 bg-sidebar text-white w-[42%] shrink-0">
-        <div>
-          {/* Logo */}
-          <div className="bg-white rounded-2xl px-5 py-3 inline-block mb-10">
-            <img src="/logo.png" alt="NeuroLearn" className="h-9 object-contain" />
-          </div>
+    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-12">
+      <div className="w-full max-w-[380px]">
+        <header className="mb-8 text-center">
+          <Link to="/" aria-label="NeuroLearn home" className="mx-auto mb-10 block w-fit">
+            <img src="/logo.png" alt="NeuroLearn" className="h-6 object-contain brightness-0" />
+          </Link>
+          <h1 lang="ml" className="text-[44px] font-medium leading-[1.35] tracking-tight">നമസ്കാരം<span className="text-accent">.</span></h1>
+          <p className="mt-1 text-[15px] text-muted">Sign in to the research prototype.</p>
+        </header>
 
-          <h1 className="text-3xl font-bold leading-tight mb-4 text-white/95">
-            Adaptive AI tutoring for every learner
-          </h1>
-          <p className="text-white/55 text-[15px] leading-relaxed mb-10">
-            Personalised stories and interactive lessons in Malayalam, designed for neurodivergent learners.
-          </p>
-
-          <ul className="space-y-4">
-            {[
-              'Personalised to each student profile',
-              'Story-based learning in Malayalam',
-              'Real-time mastery tracking',
-              'Teacher and admin dashboards',
-            ].map(f => (
-              <li key={f} className="flex items-center gap-3 text-white/70 text-sm">
-                <span className="w-5 h-5 rounded-full bg-sage/60 border border-sage flex items-center justify-center shrink-0">
-                  <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                    <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </span>
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="text-white/20 text-xs">NeuroLearn — AI-powered inclusive education</p>
-      </aside>
-
-      {/* Right form panel */}
-      <main className="flex-1 flex items-center justify-center bg-greige-bg p-8">
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="md:hidden mb-8 flex justify-center">
-            <div className="bg-white rounded-2xl px-5 py-3 shadow-card">
-              <img src="/logo.png" alt="NeuroLearn" className="h-8 object-contain" />
-            </div>
-          </div>
-
-          {/* Role tabs */}
-          <div className="flex gap-1 bg-greige-accent rounded-xl p-1 mb-5">
+        <div className="rounded-3xl border border-line bg-surface p-7 shadow-soft">
+          <div role="group" aria-label="Sign in as" className="mb-6 grid grid-cols-4 gap-1 rounded-full bg-wash p-1">
             {ROLES.map(r => (
               <button
                 key={r}
                 type="button"
-                onClick={() => setRole(r)}
-                className={`flex-1 py-2 rounded-lg text-[13px] font-semibold capitalize transition-all ${
-                  role === r ? 'bg-sage text-white shadow-sm' : 'text-muted hover:text-ink'
+                aria-pressed={role === r}
+                onClick={() => chooseRole(r)}
+                className={`rounded-full py-2 text-[13px] capitalize transition-colors ${
+                  role === r ? 'bg-ink font-semibold text-canvas' : 'text-muted hover:text-ink'
                 }`}
               >
                 {r}
@@ -92,55 +73,54 @@ export default function Login() {
             ))}
           </div>
 
-          {/* Form card */}
-          <div className="bg-greige-panel rounded-2xl border border-greige-border shadow-card p-7">
-            <h2 className="text-[18px] font-bold text-ink mb-0.5">Welcome back</h2>
-            <p className="text-sm text-muted mb-5">Sign in as <span className="font-medium text-ink capitalize">{role}</span></p>
-
-            {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-clay-soft text-clay text-sm">{error}</div>
-            )}
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div>
-                <label className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1.5">Username</label>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {error && <p role="alert" className="alert alert-error">{error}</p>}
+            <div>
+              <label htmlFor="username" className="label">Username</label>
+              <input
+                id="username"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="username"
+                required
+                className="input py-3"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="label">Password</label>
+              <div className="relative">
                 <input
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder={role === 'student' ? 'e.g. student1' : role}
-                  required
-                  className="w-full px-4 py-3 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1.5">Password</label>
-                <input
-                  type="password"
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  autoComplete="current-password"
                   required
-                  className="w-full px-4 py-3 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
+                  className="input py-3 pr-16"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(s => !s)}
+                  className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-xs font-medium text-muted hover:text-ink"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
               </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-xl bg-sage text-white font-semibold text-sm hover:bg-sage-dark transition-colors disabled:opacity-60 mt-1"
-              >
-                {loading ? 'Signing in…' : 'Sign in'}
-              </button>
-            </form>
-
-            <div className="mt-5 pt-4 border-t border-greige-border">
-              <p className="text-[11px] text-muted/70 text-center leading-relaxed">
-                Demo credentials<br />
-                student1 / student123 &nbsp;·&nbsp; teacher1 / teacher123 &nbsp;·&nbsp; admin / admin
-              </p>
             </div>
-          </div>
+            <button type="submit" disabled={loading} className="btn btn-primary mt-2 w-full py-3">
+              {loading ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
         </div>
-      </main>
-    </div>
+
+        <p className="mt-6 h-5 text-center text-[13px] text-muted">
+          {DEMO[role] && (
+            <button type="button" onClick={fillDemo} className="underline decoration-line underline-offset-4 hover:text-accent">
+              Use the demo {role} account
+            </button>
+          )}
+        </p>
+      </div>
+    </main>
   );
 }

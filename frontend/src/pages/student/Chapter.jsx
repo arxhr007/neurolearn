@@ -5,8 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api';
 import { streamTTS, speakText, PROFILE_MAP, ALLOWED_PLACEHOLDERS } from '../../utils/tts';
 
-const SEL = "w-full px-3 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/15 transition-all";
-const INPUT = "w-full px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/15 transition-all";
 
 export default function Chapter() {
   const { user } = useAuth();
@@ -62,7 +60,7 @@ export default function Chapter() {
     try {
       setCurriculumData(await api.get(`/api/story/curricula/${name}`));
     } catch (err) {
-      setError(err.message || 'Failed to load curriculum.');
+      setError(err.mesbrand || 'Failed to load curriculum.');
     }
   };
 
@@ -105,7 +103,7 @@ export default function Chapter() {
     } catch (err) {
       setLoading(false);
       setStep('placeholders');
-      setError(err.message || 'Failed to generate story.');
+      setError(err.mesbrand || 'Failed to generate story.');
       return;
     }
     setLoading(false);
@@ -190,36 +188,38 @@ export default function Chapter() {
 
       {/* STEP: select */}
       {step === 'select' && (
-        <div className="flex flex-col gap-4 w-full">
+        <Card className="flex w-full max-w-xl flex-col gap-4">
           <p className="text-sm text-muted">Select a curriculum, module, and activity to begin.</p>
-          <Card title="Curriculum">
-            <select value={selectedC} onChange={e => handleCurriculumChange(e.target.value)} className={SEL}>
+          <div>
+            <label htmlFor="curriculum" className="label">Curriculum</label>
+            <select id="curriculum" value={selectedC} onChange={e => handleCurriculumChange(e.target.value)} className="input">
               <option value="">Select curriculum…</option>
               {curricula.map(c => <option key={c.name} value={c.name}>{c.title || c.name}</option>)}
             </select>
-          </Card>
+          </div>
           {selectedC && (
-            <Card title="Module">
-              <select value={selectedM} onChange={e => { setSelectedM(e.target.value); setSelectedA(''); }} className={SEL}>
+            <div>
+              <label htmlFor="module" className="label">Module</label>
+              <select id="module" value={selectedM} onChange={e => { setSelectedM(e.target.value); setSelectedA(''); }} className="input">
                 <option value="">Select module…</option>
                 {modules.map(m => <option key={m.module_number} value={m.module_number}>{m.module_title || `Module ${m.module_number}`}</option>)}
               </select>
-            </Card>
+            </div>
           )}
           {selectedM && (
-            <Card title="Activity">
-              <select value={selectedA} onChange={e => setSelectedA(e.target.value)} className={SEL}>
+            <div>
+              <label htmlFor="activity" className="label">Activity</label>
+              <select id="activity" value={selectedA} onChange={e => setSelectedA(e.target.value)} className="input">
                 <option value="">Select activity…</option>
                 {activities.map(a => <option key={a.activity_id} value={a.activity_id}>{a.activity_name || a.activity_id}</option>)}
               </select>
-            </Card>
+            </div>
           )}
-          {error && <p className="text-sm text-clay bg-clay-soft px-4 py-3 rounded-xl">{error}</p>}
-          <button onClick={goToPlaceholders} disabled={!selectedA}
-            className="px-5 py-2.5 rounded-xl bg-sage text-white font-semibold text-[13px] hover:bg-sage-dark disabled:opacity-50 self-start">
+          {error && <p className="alert alert-error">{error}</p>}
+          <button onClick={goToPlaceholders} disabled={!selectedA} className="btn btn-primary self-start">
             Continue
           </button>
-        </div>
+        </Card>
       )}
 
       {/* STEP: placeholders */}
@@ -232,23 +232,23 @@ export default function Chapter() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
                 {placeholders.map(p => (
                   <div key={p.key}>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
+                    <label className="label">
                       {p.label}
                       {p.optional && <span className="text-[10px] font-normal normal-case tracking-normal text-muted/60">(optional)</span>}
                     </label>
-                    <input value={p.value} onChange={e => setPhValue(p.key, e.target.value)} className={INPUT} placeholder={`Enter ${p.label.toLowerCase()}`} />
+                    <input value={p.value} onChange={e => setPhValue(p.key, e.target.value)} className="input" placeholder={`Enter ${p.label.toLowerCase()}`} />
                   </div>
                 ))}
               </div>
             )}
-            {error && <p className="text-sm text-clay bg-clay-soft px-4 py-3 rounded-xl mb-3">{error}</p>}
+            {error && <p className="alert alert-error mb-3">{error}</p>}
             <div className="flex gap-3">
               <button onClick={startDrill} disabled={loading}
-                className="px-5 py-2.5 rounded-xl bg-sage text-white font-semibold text-[13px] hover:bg-sage-dark disabled:opacity-50">
+                className="btn btn-primary">
                 {loading ? 'Generating story…' : 'Generate Story'}
               </button>
               <button onClick={() => setStep('select')}
-                className="px-4 py-2.5 rounded-xl border border-greige-border text-muted text-[13px] hover:bg-greige-accent">
+                className="btn btn-secondary">
                 Back
               </button>
             </div>
@@ -261,18 +261,18 @@ export default function Chapter() {
         <div className="flex flex-col gap-4 w-full">
           {story && (
             <Card title="Story">
-              <p className="text-ink leading-relaxed text-sm whitespace-pre-wrap">{story}</p>
+              <p className="reading">{story}</p>
               {/* Audio player */}
               <div className="mt-4">
                 {audioStatus && (
                   <p className="text-xs text-muted mb-2">{audioStatus}</p>
                 )}
                 {audioReady && audioUrl && (
-                  <div className="flex items-center gap-3 rounded-xl border border-greige-border bg-white px-3 py-2">
+                  <div className="flex items-center gap-3 rounded-xl bg-wash px-3 py-2">
                     <button
                       type="button"
                       onClick={() => audioRef.current?.paused ? audioRef.current.play() : audioRef.current?.pause()}
-                      className="shrink-0 rounded-lg bg-sage px-3 py-2 text-xs font-semibold text-white hover:bg-sage-dark"
+                      className="btn btn-primary shrink-0 px-3 py-2 text-xs"
                     >
                       Play audio
                     </button>
@@ -304,10 +304,10 @@ export default function Chapter() {
           {questions.length > 0 && (
             <Card title={`Question ${qIndex + 1} of ${questions.length}`}>
               <div className="flex items-start gap-3 mb-4">
-                <p className="text-ink leading-relaxed flex-1">{questions[qIndex]?.question}</p>
+                <p className="flex-1 text-base leading-8 text-ink">{questions[qIndex]?.question}</p>
                 <button
                   onClick={() => speakText(questions[qIndex]?.question)}
-                  className="shrink-0 px-3 py-1.5 rounded-lg border border-greige-border text-[12px] text-muted hover:bg-greige-accent"
+                  className="btn btn-secondary shrink-0"
                   title="Read question aloud"
                 >
                   Read aloud
@@ -315,10 +315,10 @@ export default function Chapter() {
               </div>
 
               {feedback && (
-                <div className={`mb-4 px-4 py-3 rounded-xl text-sm ${
+                <div className={`alert mb-4 ${
                   feedback.startsWith('Correct')
-                    ? 'bg-sage-soft border border-sage/20 text-sage-dark'
-                    : 'bg-clay-soft border border-clay/20 text-clay'
+                    ? 'alert-info !bg-ok-soft !text-ok'
+                    : 'alert-error'
                 }`}>
                   {feedback}
                 </div>
@@ -329,19 +329,19 @@ export default function Chapter() {
                   <input value={answer} onChange={e => setAnswer(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && submitAnswer()}
                     placeholder="Type your answer…"
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-greige-border bg-white text-ink text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/15 transition-all" />
+                    className="input flex-1" />
                   <button onClick={submitAnswer} disabled={loading || !answer.trim()}
-                    className="px-5 py-2.5 rounded-xl bg-sage text-white font-semibold text-[13px] hover:bg-sage-dark disabled:opacity-50">
+                    className="btn btn-primary">
                     {loading ? '…' : 'Submit'}
                   </button>
                 </div>
               ) : (
                 <div className="flex gap-3">
                   <button onClick={nextQuestion}
-                    className="px-5 py-2.5 rounded-xl bg-sage text-white font-semibold text-[13px] hover:bg-sage-dark">
+                    className="btn btn-primary">
                     {qIndex + 1 >= questions.length ? 'Finish' : 'Next Question'}
                   </button>
-                  <button onClick={reset} className="px-4 py-2.5 rounded-xl border border-greige-border text-muted text-[13px] hover:bg-greige-accent">
+                  <button onClick={reset} className="btn btn-secondary">
                     Restart
                   </button>
                 </div>
@@ -355,7 +355,7 @@ export default function Chapter() {
       {step === 'done' && (
         <Card title="Chapter Complete">
           <p className="text-sm text-ink mb-4">All {questions.length} questions answered.</p>
-          <button onClick={reset} className="px-5 py-2.5 rounded-xl bg-sage text-white text-[13px] font-semibold hover:bg-sage-dark">
+          <button onClick={reset} className="btn btn-primary">
             Try Another
           </button>
         </Card>

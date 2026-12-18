@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
+import Home from './pages/Home';
 import Login from './pages/Login';
 
 import StudentDashboard from './pages/student/Dashboard';
@@ -11,6 +12,7 @@ import Story from './pages/student/Story';
 import Memories from './pages/student/Memories';
 import Goals from './pages/student/Goals';
 import Profile from './pages/student/Profile';
+import Progress from './pages/student/Progress';
 
 import TeacherDashboard from './pages/teacher/Dashboard';
 import Students from './pages/teacher/Students';
@@ -35,6 +37,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
 
           <Route path="/student" element={<S><Navigate to="/student/chapter" replace /></S>} />
@@ -43,6 +46,7 @@ export default function App() {
           <Route path="/student/chapter" element={<S><Chapter /></S>} />
           <Route path="/student/story" element={<S><Story /></S>} />
           <Route path="/student/goals" element={<S><Goals /></S>} />
+          <Route path="/student/progress" element={<S><Progress /></S>} />
 
           <Route path="/parent/profile" element={<P><Profile /></P>} />
           <Route path="/parent/memories" element={<P><Memories /></P>} />
