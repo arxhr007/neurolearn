@@ -46,7 +46,7 @@ export default function Home() {
   return (
     <div className="home">
       <header className="nav wrap">
-        <Link to="/" aria-label="NeuroLearn home"><img src="/logo.png" alt="NeuroLearn" /></Link>
+        <Link to="/" aria-label="NeuroLearn home" className="mark"><img src="/logo-red.png" alt="NeuroLearn" /></Link>
         <nav>
           <a href="#method">How it works</a>
           <a href="#about">About</a>

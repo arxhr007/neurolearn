@@ -49,8 +49,8 @@ export default function Login() {
     <main className="flex min-h-screen flex-col items-center justify-center px-5 py-12">
       <div className="w-full max-w-[380px]">
         <header className="mb-8 text-center">
-          <Link to="/" aria-label="NeuroLearn home" className="mx-auto mb-10 block w-fit">
-            <img src="/logo.png" alt="NeuroLearn" className="h-6 object-contain brightness-0" />
+          <Link to="/" aria-label="NeuroLearn home" className="mx-auto mb-10 block w-fit rounded-full bg-ink px-5 py-2.5">
+            <img src="/logo-red.png" alt="NeuroLearn" className="h-6 object-contain" />
           </Link>
           <h1 lang="ml" className="text-[44px] font-medium leading-[1.35] tracking-tight">നമസ്കാരം<span className="text-accent">.</span></h1>
           <p className="mt-1 text-[15px] text-muted">Sign in to the research prototype.</p>

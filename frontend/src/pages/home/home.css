@@ -17,7 +17,8 @@ html { scroll-behavior: smooth; }
 .home p, .home h1, .home h2, .home ol { margin: 0; }
 
 .home .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 0; }
-.home .nav img { display: block; height: 24px; filter: brightness(0); }
+.home .mark { padding: 10px 18px; border-radius: 999px; background: var(--ink); }
+.home .nav img { display: block; height: 22px; }
 .home .nav nav { display: flex; align-items: center; gap: 34px; font-size: 15px; }
 .home .nav nav a:hover { color: var(--red); }
 
