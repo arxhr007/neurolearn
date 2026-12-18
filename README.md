@@ -1,4 +1,7 @@
-﻿![NeuroLearn Logo](docs/logo.png)
+﻿<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo.png">
+  <img alt="NeuroLearn Logo" src="docs/logo-light.png">
+</picture>
 
 # NeuroLearn: Adaptive AI Tutor for Neurodivergent Learners
 
