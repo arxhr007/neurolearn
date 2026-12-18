@@ -39,9 +39,7 @@ export default function Navbar({ onToggleHistory }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 px-5 sm:flex-nowrap">
-        <span className="shrink-0 rounded-full bg-ink px-3.5 py-1.5">
-          <img src="/logo-red.png" alt="NeuroLearn" className="h-5 object-contain" />
-        </span>
+        <img src="/logo.png" alt="NeuroLearn" className="h-6 shrink-0 object-contain brightness-0" />
 
         <nav className="scrollbar-none order-last flex w-full gap-6 overflow-x-auto sm:order-none sm:w-auto">
           {links.map(({ to, label }) => (
