@@ -1,38 +1,146 @@
-﻿# Architecture
+# Architecture
 
-## Overview
+[Overview](../README.md) · [Docs index](README.md)
 
-NeuroLearn is a CLI-first tutoring system built around a LangGraph runtime, a service layer, and local persistence. The goal is to adapt explanations and checks to the student, not force every learner through the same path.
+## Containers
 
-## Main layers
+```mermaid
+flowchart LR
+    browser["Browser"] --> nginx["nginx<br/>serves the React app<br/>proxies /api"]
+    nginx --> api["FastAPI<br/>backend/api_main.py"]
+    api --> service["TutorService"]
+    service --> tutor["LangGraph runtime"]
+    tutor --> retriever["RAGRetriever"]
+    retriever --> chroma[("Chroma<br/>backend/vectorstore")]
+    retriever -.fallback.-> json[("chunk JSON<br/>backend/output/rag_chunks")]
+    tutor --> groq["Groq"]
+    api --> gemini["Gemini<br/>stories, speech, memories"]
+    api --> sqlite[("SQLite<br/>backend/data")]
+```
 
-- Entry points: `main.py` and `manage_student_db.py`
-- Orchestration: `langgraph_app/cli.py`, `langgraph_app/graph/builder.py`, `langgraph_app/graph/nodes.py`
-- Services: `langgraph_app/services/student_db.py`, `langgraph_app/services/retriever.py`, `langgraph_app/services/llm.py`, `langgraph_app/services/intent_classifier.py`, `langgraph_app/services/intent_rules.py`
-- Shared state and config: `langgraph_app/state.py`, `langgraph_app/config.py`
-- Optional content pipeline: `pipeline/pdf_content_pipeline.py`, `pipeline/build_vector_index.py`, `pipeline/text_cleaning.py`
+Model names are set in `backend/langgraph_app/config.py` and `.env`. Record the ones in use when reporting experiments.
 
-## Runtime flow
+## Tutor graph
 
-1. `main.py` starts the tutor.
-2. `langgraph_app/cli.py` loads environment settings and student context.
-3. `student_db.py` loads the current student profile and active goal.
-4. `intent_classifier.py` decides whether the user is asking a new concept or answering a check question.
-5. `llm.py` checks whether the turn is aligned with the current learning goal.
-6. `retriever.py` loads relevant chunks from Chroma.
-7. `nodes.py` routes the request through personalization, evaluator, answer evaluation, or remediation.
-8. `mastery.py` persists mastery events and updates profile metadata.
+Built in `backend/langgraph_app/graph/builder.py`.
 
-## Data flow
+```mermaid
+stateDiagram-v2
+    [*] --> parent_orchestrator
+    parent_orchestrator --> intent_classifier
+    intent_classifier --> goal_drift_checker
 
-- Source PDFs go into `input/pdfs/`.
-- The optional pipeline generates chunk JSON files in `output/rag_chunks/`.
-- The index builder loads those chunks into `vectorstore/`.
-- Student state lives in `data/student_profiles.db`.
+    goal_drift_checker --> new_concept_retriever: new concept
+    goal_drift_checker --> answer_retriever: answering a check
+    goal_drift_checker --> smalltalk_responder: small talk
+    goal_drift_checker --> drift_redirect: off the goal
 
-## Design notes
+    new_concept_retriever --> new_concept_personalizer
+    new_concept_personalizer --> personalization_gate
+    personalization_gate --> new_concept_personalizer: too complex, once
+    personalization_gate --> evaluator: deliver
 
-- The tutor is modular by service, not by large monolithic scripts.
-- Intent logic lives in the service layer for consistency.
-- Source tracing is preserved so answers can be tied back to the original chunk and page.
+    answer_retriever --> answer_evaluator
+    answer_evaluator --> remediation: not correct
+    answer_evaluator --> [*]: correct
 
+    evaluator --> [*]
+    remediation --> [*]
+    smalltalk_responder --> [*]
+    drift_redirect --> [*]
+```
+
+A failed or missing evaluation is never scored as correct.
+
+## One question, end to end
+
+```mermaid
+sequenceDiagram
+    actor L as Learner
+    participant A as API
+    participant G as Tutor graph
+    participant R as Retriever
+    participant M as Language model
+    participant D as Database
+
+    L->>A: question
+    A->>D: profile and active goal
+    A->>G: state
+    G->>M: intent and goal check
+    G->>R: query
+    R-->>G: passages with book and page
+    G->>M: explain for this learner
+    G->>M: write a check question
+    G-->>A: explanation, check, sources
+    A->>D: save the turn
+    A-->>L: response
+    L->>A: answer
+    A->>G: evaluate against passages
+    G->>D: mastery event
+```
+
+## Retrieval
+
+`backend/langgraph_app/services/retriever.py`, tuned in `config.py`.
+
+```mermaid
+flowchart LR
+    q["question"] --> e["embed<br/>multilingual model"]
+    e --> c["candidates<br/>cosine search"]
+    c --> f["similarity floor"]
+    f --> d["one per source page"]
+    d --> r["lexical rerank"]
+    r --> k["top passages"]
+```
+
+The floor is soft: if nothing clears it, the candidates are kept.
+
+## Curriculum pipeline
+
+Offline, and only needed to add or rebuild material.
+
+```mermaid
+flowchart LR
+    pdf["input/pdfs"] --> img["page images<br/>pdf2image"] --> ocr["Tesseract, Malayalam"]
+    ocr --> clean["clean and chunk"] --> json["output/rag_chunks"]
+    json --> index["build_vector_index.py"] --> chroma[("vectorstore")]
+```
+
+## Adaptive loop
+
+```mermaid
+flowchart LR
+    check["check question"] --> answer["answer"] --> judge["evaluate"]
+    judge --> event[("mastery event")]
+    event --> rule{"enough recent attempts<br/>and cooldown passed?"}
+    rule -->|mostly correct| up["reading age up one"]
+    rule -->|mostly wrong| down["reading age down one"]
+    rule -->|otherwise| same["unchanged"]
+    up --> next["next explanation"]
+    down --> next
+    same --> next
+```
+
+The rule is in `services/sqlalchemy_student_db.py`: success of 80% or more raises the reading age, 35% or less lowers it, over the last 10 events, with at least 8 attempts and a cooldown of 10 events. Reading age stays between 8 and 16. Topics the learner does well in are added to their interests.
+
+## Stories and memories
+
+```mermaid
+flowchart LR
+    note["memory: text or audio"] --> extract["transcribe and tag"] --> mem[("memories")]
+    activity["curriculum activity"] --> story["story generation"]
+    profile[("learner profile")] --> story
+    mem -->|matching categories| story
+    story --> speech["read aloud"]
+```
+
+## Code map
+
+| Path | Role |
+|---|---|
+| `backend/api_main.py` | HTTP API and authentication |
+| `backend/app/` | database models, auth, user services |
+| `backend/langgraph_app/graph/` | graph, nodes, mastery side effects |
+| `backend/langgraph_app/services/` | model calls, retrieval, intent, chapter mode |
+| `backend/pipeline/` | OCR, cleaning, indexing |
+| `frontend/src/pages/` | home, sign-in and the role dashboards |

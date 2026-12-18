@@ -1,5 +1,7 @@
 # NeuroLearn API Reference
 
+[Overview](../README.md) · [Docs index](README.md)
+
 This document covers the JSON API in `backend/api_main.py`. It is the only
 server interface — the React app in `frontend/` is its sole client.
 
@@ -30,6 +32,7 @@ Tokens are short-lived (see `expires_in`); refresh tokens are longer-lived.
 - `student`: tutor endpoints + read-only student profile, mastery, goals, conversations.
 - `teacher`: student permissions + manage teacher students and goals + view teacher stats.
 - `admin`: all teacher permissions + manage teachers + update retriever config.
+- `parent`: view and edit the linked learner's profile and memories.
 
 ## Quickstart
 
@@ -37,11 +40,7 @@ Tokens are short-lived (see `expires_in`); refresh tokens are longer-lived.
 uvicorn api_main:app --host 0.0.0.0 --port 8000
 ```
 
-Dev users (local):
-
-- `student@neurolearn.local` / `student123`
-- `teacher@neurolearn.local` / `teacher123`
-- `admin@neurolearn.local` / `admin123`
+Demo accounts are listed in [RUNNING.md](RUNNING.md). With `allow_dev_users` on (the default) a few built-in development logins also work; turn it off outside local use.
 
 ## Common Errors
 
@@ -131,6 +130,23 @@ Dev users (local):
 - `DELETE /api/conversations/{conversation_id}`
   - Role: `student`, `teacher`, `admin`
   - Deletes a conversation from tutor history.
+
+### Chapter drills and stories
+
+- `POST /api/chapters/learn`: story and questions for a curriculum activity
+- `POST /api/chapters/answer`: record a drill answer as a mastery event
+- `GET /api/conversations/{student_id}/{conversation_id}/{turn_id}/story`: retell an answer as a story
+- `GET /api/students/{student_id}/conversations`
+- `GET /api/story/curricula`
+- `GET /api/story/curricula/{name}`
+- `POST /api/story/generate`: personalised story for an activity
+- `POST /api/story/tts`: spoken audio (no authentication; see DEPLOYMENT.md)
+
+### Memories
+
+- `POST /api/memories`: add a memory as text or audio (parent, teacher, admin)
+- `GET /api/story/memories`
+- `DELETE /api/memories/{memory_id}` (parent, teacher, admin)
 
 ### Students
 

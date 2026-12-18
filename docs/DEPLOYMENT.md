@@ -1,4 +1,6 @@
-﻿# Deployment
+# Deployment
+
+[Overview](../README.md) · [Docs index](README.md)
 
 NeuroLearn ships as two containers: the FastAPI backend and an nginx-served
 React app. See [RUNNING.md](RUNNING.md) for the day-to-day commands.
@@ -46,7 +48,7 @@ data.
 
 The current build is suitable for local and internal use. Outstanding items:
 
-- `ALLOW_DEV_USERS` defaults to true and enables hardcoded accounts
+- `allow_dev_users` defaults to true and enables hardcoded accounts
   (`admin@neurolearn.local` / `admin123` and equivalents). Set it to false.
 - `JWT_SECRET_KEY` must be set to a real secret; the default is a placeholder.
 - The bootstrap admin is created as `admin` / `admin`. Change the password.
